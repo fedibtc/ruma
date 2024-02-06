@@ -1,19 +1,15 @@
 use std::collections::BTreeMap;
 
 use ruma_common::OwnedEventId;
-#[cfg(feature = "client")]
 use serde::de::{Deserializer, MapAccess, Visitor};
-#[cfg(feature = "server")]
 use serde::ser::{SerializeMap, Serializer};
 
-#[cfg_attr(feature = "client", derive(serde::Deserialize))]
-#[cfg_attr(feature = "server", derive(serde::Serialize))]
+#[derive(serde::Deserialize, serde::Serialize)]
 struct WrappedError {
-    #[cfg_attr(feature = "server", serde(skip_serializing_if = "Option::is_none"))]
+    #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
 }
 
-#[cfg(feature = "server")]
 pub(crate) fn serialize<S>(
     response: &BTreeMap<OwnedEventId, Result<(), String>>,
     serializer: S,
@@ -29,7 +25,6 @@ where
     map.end()
 }
 
-#[cfg(feature = "client")]
 #[allow(clippy::type_complexity)]
 pub(crate) fn deserialize<'de, D>(
     deserializer: D,

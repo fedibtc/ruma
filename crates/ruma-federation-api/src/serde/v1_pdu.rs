@@ -8,15 +8,11 @@
 //!
 //! [issue]: https://github.com/matrix-org/matrix-spec-proposals/issues/2541
 
-#[cfg(feature = "client")]
 use std::{fmt, marker::PhantomData};
 
-#[cfg(feature = "client")]
 use serde::de::{Deserialize, Deserializer, Error, IgnoredAny, SeqAccess, Visitor};
-#[cfg(feature = "server")]
 use serde::ser::{Serialize, SerializeSeq, Serializer};
 
-#[cfg(feature = "server")]
 pub(crate) fn serialize<T, S>(val: &T, serializer: S) -> Result<S::Ok, S::Error>
 where
     S: Serializer,
@@ -28,7 +24,6 @@ where
     seq.end()
 }
 
-#[cfg(feature = "client")]
 pub(crate) fn deserialize<'de, T, D>(deserializer: D) -> Result<T, D::Error>
 where
     D: Deserializer<'de>,
@@ -37,12 +32,10 @@ where
     deserializer.deserialize_seq(PduVisitor { phantom: PhantomData })
 }
 
-#[cfg(feature = "client")]
 struct PduVisitor<T> {
     phantom: PhantomData<T>,
 }
 
-#[cfg(feature = "client")]
 impl<'de, T> Visitor<'de> for PduVisitor<T>
 where
     T: Deserialize<'de>,
