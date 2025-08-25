@@ -1,6 +1,6 @@
 use std::convert::Infallible;
 
-use bytes::BufMut;
+use bytes::{BufMut, Bytes};
 
 use crate::{api::error::IntoHttpError, serde::slice_to_buf};
 
@@ -43,7 +43,7 @@ impl<const TRULY_EMPTY: bool> OutgoingBody for EmptyBody<TRULY_EMPTY> {
 
 /// Raw-bytes body type, used for some media endpoints.
 #[expect(clippy::exhaustive_structs)]
-pub struct BytesBody(pub Vec<u8>);
+pub struct BytesBody(pub Bytes);
 
 impl OutgoingBody for BytesBody {
     type Error = Infallible;

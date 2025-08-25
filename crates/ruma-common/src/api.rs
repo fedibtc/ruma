@@ -256,11 +256,13 @@ use crate::{DeviceId, UserId};
 pub mod auth_scheme;
 mod body;
 pub mod error;
+mod into_raw_body;
 mod metadata;
 pub mod path_builder;
 
 use self::error::DeserializationError;
 pub use self::{
+    into_raw_body::IntoRawBody,
     body::{BytesBody, EmptyBody, OutgoingBody},
     metadata::{FeatureFlag, MatrixVersion, Metadata, OAuthClientScope, SupportedVersions},
 };

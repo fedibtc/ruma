@@ -106,7 +106,7 @@ pub mod v3 {
                 Self::Html(HtmlPage { body }) => body,
             };
 
-            Ok(ruma_common::api::BytesBody(body).try_into_buf()?)
+            Ok(ruma_common::api::BytesBody(body.into()).try_into_buf()?)
         }
     }
 

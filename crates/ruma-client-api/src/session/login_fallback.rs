@@ -71,7 +71,7 @@ impl ruma_common::api::OutgoingResponse for Response {
         Ok(http::Response::builder()
             .status(http::StatusCode::OK)
             .header(http::header::CONTENT_TYPE, ruma_common::http_headers::TEXT_HTML_UTF8)
-            .body(ruma_common::api::BytesBody(body))?)
+            .body(ruma_common::api::BytesBody(body.into()))?)
     }
 }
 
