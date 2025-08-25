@@ -167,8 +167,9 @@ impl Request {
         let (parse_body, body_vars) = if let Some(field) = self.raw_body_field() {
             let field_name = field.ident.as_ref().expect("expected field to have an identifier");
             let parse = quote! {
-                let #field_name =
-                    ::std::convert::AsRef::<[u8]>::as_ref(request.body()).to_vec();
+                let #field_name = #ruma_common::api::IntoRawBody::from_raw_body(
+                    ::std::convert::AsRef::<[u8]>::as_ref(request.body()),
+                );
             };
 
             (parse, quote! { #field_name, })
