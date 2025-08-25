@@ -340,8 +340,9 @@ impl Body {
 
                 Some(quote! {
                     #( #cfg_attrs )*
-                    let #ident =
-                        ::std::convert::AsRef::<[u8]>::as_ref(#src.body()).to_vec();
+                    let #ident = #ruma_common::api::IntoRawBody::from_raw_body(
+                        ::std::convert::AsRef::<[u8]>::as_ref(#src.body()),
+                    );
                 })
             }
         }
