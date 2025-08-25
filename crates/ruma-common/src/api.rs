@@ -327,7 +327,10 @@ pub use ruma_macros::request;
 pub use ruma_macros::response;
 
 pub mod error;
+mod into_raw_body;
 mod metadata;
+
+pub use self::into_raw_body::IntoRawBody;
 
 pub use self::metadata::{
     FeatureFlag, MatrixVersion, Metadata, SupportedVersions, VersionHistory, VersioningDecision,
