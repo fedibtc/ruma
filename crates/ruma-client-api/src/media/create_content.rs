@@ -7,6 +7,9 @@ pub mod v3 {
     //!
     //! [spec]: https://spec.matrix.org/v1.18/client-server-api/#post_matrixmediav3upload
 
+    use std::sync::Arc;
+
+    use bytes::Bytes;
     use http::header::CONTENT_TYPE;
     use ruma_common::{
         OwnedMxcUri,
@@ -51,7 +54,7 @@ pub mod v3 {
 
         /// The file contents to upload.
         #[ruma_api(raw_body)]
-        pub file: Vec<u8>,
+        pub file: Bytes,
     }
 
     /// Response type for the `create_media_content` endpoint.
@@ -75,7 +78,7 @@ pub mod v3 {
 
     impl Request {
         /// Creates a new `Request` with the given file contents.
-        pub fn new(file: Vec<u8>) -> Self {
+        pub fn new(file: Bytes) -> Self {
             Self {
                 file,
                 filename: None,

@@ -254,8 +254,11 @@ use crate::{DeviceId, UserId};
 
 pub mod auth_scheme;
 pub mod error;
+mod into_raw_body;
 mod metadata;
 pub mod path_builder;
+
+pub use self::into_raw_body::IntoRawBody;
 
 pub use self::metadata::{FeatureFlag, MatrixVersion, Metadata, SupportedVersions};
 
