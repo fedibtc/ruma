@@ -1,6 +1,7 @@
 //! Types for the `m.room.retention` state event.
 //!
-//! This event uses the unstable prefix defined in [MSC1763].
+//! Fedi fork: this event is sent as `m.room.retention`, the type Synapse enforces, and the
+//! unstable prefix defined in [MSC1763] is accepted as an alias.
 //!
 //! [MSC1763]: https://github.com/matrix-org/matrix-spec-proposals/pull/1763
 
@@ -17,12 +18,13 @@ use crate::{EmptyStateKey, PossiblyRedactedStateEventContent, StateEventType};
 /// The `m.room.retention` state event lets room admins or moderators set or modify the history
 /// retention behaviour for a given room.
 ///
-/// This event uses the unstable prefix defined in [MSC1763].
+/// Fedi fork: this event is sent as `m.room.retention`, the type Synapse enforces, and the
+/// unstable prefix defined in [MSC1763] is accepted as an alias.
 ///
 /// [MSC1763]: https://github.com/matrix-org/matrix-spec-proposals/pull/1763
 #[derive(Clone, Debug, Default, Serialize, EventContent)]
 #[cfg_attr(not(ruma_unstable_exhaustive_types), non_exhaustive)]
-#[ruma_event(type = "org.matrix.msc1763.retention", kind = State, state_key_type = EmptyStateKey, custom_possibly_redacted)]
+#[ruma_event(type = "m.room.retention", alias = "org.matrix.msc1763.retention", kind = State, state_key_type = EmptyStateKey, custom_possibly_redacted)]
 pub struct RoomRetentionEventContent {
     /// The minimum amount of time messages should be kept on the homeserver.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -219,7 +221,7 @@ mod tests {
             "room_id": "!n8f893n9:example.com",
             "sender": "@carl:example.com",
             "state_key": "",
-            "type": "org.matrix.msc1763.retention"
+            "type": "m.room.retention"
         })
     }
 
@@ -276,5 +278,27 @@ mod tests {
                 "min_lifetime": uint!(10),
             }),
         );
+    }
+
+    #[test]
+    fn event_type_is_stable_with_unstable_alias() {
+        use crate::{AnyStateEvent, AnyStateEventContent, StateEventContent};
+
+        assert_eq!(StateEventType::RoomRetention.to_string(), "m.room.retention");
+        assert_eq!(
+            StateEventType::from("org.matrix.msc1763.retention"),
+            StateEventType::RoomRetention
+        );
+
+        let mut json_data = raw_json(None, uint!(86_400_000));
+        json_data["type"] = "org.matrix.msc1763.retention".into();
+        let event = from_json_value::<AnyStateEvent>(json_data)
+            .expect("the unstable type should deserialize");
+        assert_matches::assert_matches!(event, AnyStateEvent::RoomRetention(_));
+
+        let content = AnyStateEventContent::RoomRetention(
+            RoomRetentionEventContent::new().at_most(Duration::from_secs(60)).unwrap(),
+        );
+        assert_eq!(content.event_type().to_string(), "m.room.retention");
     }
 }
