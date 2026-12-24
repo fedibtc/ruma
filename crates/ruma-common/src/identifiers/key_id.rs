@@ -249,7 +249,15 @@ mod tests {
     #[test]
     fn empty_algorithm_fails_to_parse() {
         let error = DeviceKeyId::parse(":MYDEVICE").expect_err("Should fail to parse");
-        // Weirdly, this also reports MissingColon
-        assert_matches!(error, Error::MissingColon);
+        assert_matches!(error, Error::Empty);
+    }
+
+    #[test]
+    fn long_algorithm_is_correctly_extracted() {
+        let algorithm = "\u{e9}".repeat(200);
+        let key_id =
+            DeviceKeyId::parse(format!("{algorithm}:MYDEVICE")).expect("Should parse correctly");
+        assert_eq!(key_id.algorithm().as_str(), algorithm);
+        assert_eq!(key_id.key_name(), "MYDEVICE");
     }
 }
