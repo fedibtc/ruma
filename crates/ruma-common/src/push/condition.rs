@@ -554,17 +554,17 @@ pub struct PushConditionRoomCtx {
     has_thread_subscription_fn: std::marker::PhantomData<Arc<HasThreadSubscriptionFn>>,
 }
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_os = "wasi"))))]
 type HasThreadSubscriptionFuture<'a> = Pin<Box<dyn Future<Output = bool> + Send + 'a>>;
 
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", not(target_os = "wasi")))]
 type HasThreadSubscriptionFuture<'a> = Pin<Box<dyn Future<Output = bool> + 'a>>;
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(all(target_family = "wasm", not(target_os = "wasi"))))]
 type HasThreadSubscriptionFn =
     dyn for<'a> Fn(&'a EventId) -> HasThreadSubscriptionFuture<'a> + Send + Sync;
 
-#[cfg(target_family = "wasm")]
+#[cfg(all(target_family = "wasm", not(target_os = "wasi")))]
 type HasThreadSubscriptionFn = dyn for<'a> Fn(&'a EventId) -> HasThreadSubscriptionFuture<'a>;
 
 impl std::fmt::Debug for PushConditionRoomCtx {
@@ -612,14 +612,14 @@ impl PushConditionRoomCtx {
     #[cfg(feature = "unstable-msc4306")]
     pub fn with_has_thread_subscription_fn(
         self,
-        #[cfg(not(target_family = "wasm"))]
+        #[cfg(not(all(target_family = "wasm", not(target_os = "wasi"))))]
         has_thread_subscription_fn: impl for<'a> Fn(
             &'a EventId,
         ) -> HasThreadSubscriptionFuture<'a>
         + Send
         + Sync
         + 'static,
-        #[cfg(target_family = "wasm")]
+        #[cfg(all(target_family = "wasm", not(target_os = "wasi")))]
         has_thread_subscription_fn: impl for<'a> Fn(
             &'a EventId,
         ) -> HasThreadSubscriptionFuture<'a>
